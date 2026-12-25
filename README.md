@@ -1,8 +1,5 @@
 # gulp-custom-filter
-[![Build Status](https://secure.travis-ci.org/a-miyashita/gulp-custom-filter.png?branch=master)](http://travis-ci.org/a-miyashita/gulp-custom-filter)
-[![Coverage Status](https://coveralls.io/repos/a-miyashita/gulp-custom-filter/badge.svg?branch=master&service=github)](https://coveralls.io/github/a-miyashita/gulp-custom-filter?branch=master)
-[![Code Climate](https://codeclimate.com/github/a-miyashita/gulp-custom-filter/badges/gpa.svg)](https://codeclimate.com/github/a-miyashita/gulp-custom-filter)
-[![David DM](https://david-dm.org/a-miyashita/gulp-custom-filter.svg)](https://david-dm.org/a-miyashita/gulp-custom-filter)
+[![CI](https://github.com/a-miyashita/gulp-custom-filter/actions/workflows/ci.yml/badge.svg)](https://github.com/a-miyashita/gulp-custom-filter/actions/workflows/ci.yml)
 
 A gulp plugin to filter files by customized filters.
 
@@ -11,6 +8,8 @@ A gulp plugin to filter files by customized filters.
 ```bash
 $ npm install --save-dev gulp-custom-filter
 ```
+
+Requires Node.js 22 or higher. Works with gulp 4 and gulp 5.
 
 ## Usage
 
@@ -46,6 +45,17 @@ gulp.task('less', function() {
 ```
 
 You may set any predicate function to a vinyl file.
+
+### Binary files with gulp 5
+
+gulp 5 decodes files as UTF-8 by default, which corrupts binary files such as images.
+This happens in `gulp.src()`, before any filter runs. Pass `encoding: false` for binary files:
+
+```javascript
+gulp.src('./images/**/*', { encoding: false })
+	.pipe(filter(myFilter))
+	.pipe(gulp.dest('./dist'));
+```
 
 ### Basic filters
 
@@ -116,10 +126,12 @@ Glob pattern filter for file name. Just a wrapper of minimatch.
 var glob = filter.glob;
 
 gulp.src('./**/*.*')
-	.pipe(filter(glob('./**/*.less'))).
+	.pipe(filter(glob('./**/*.less')))
 ```	
 
-* `pattern`: a string or an array of glob pattern.
+* `pattern`: a string or an array of glob patterns, matched against `file.relative`.
+  With an array, a file passes if it matches at least one pattern and is not excluded by any negated (`!`) pattern.
+  The order of the patterns does not matter.
 * `options`: optional options.
 
 #### filter.ignore(filename)
@@ -134,6 +146,8 @@ gulp.src('./**/*.*')
 ```
 
 * `filename`: filename to ignore file.
+
+Files outside of the base directory (`file.relative` starts with `../`) are never ignored.
 
 ## Filter development guide
 
@@ -210,6 +224,15 @@ gulp.src('./**/*.*')
 ```
 
 ## Release Notes
+
+* v1.0.0
+  * **Breaking:** Node.js 22 or higher is required
+  * Support gulp 5 (gulp 4 is still supported)
+  * Fix `glob()` failing when an array of patterns is given
+  * Fix `glob()` never matching patterns with leading `./`
+  * Fix `ignore()` failing on files outside of the base directory
+  * Use native promises and streams; remove `promise` and `through2`
+  * Security updates (library dependency)
 
 * v0.4.4
   * Security updates (library dependency)

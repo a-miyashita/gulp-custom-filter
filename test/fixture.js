@@ -1,8 +1,6 @@
 'use strict';
 
-var Buffer = require('buffer').Buffer;
 var Vinyl = require('vinyl');
-var filter = require('../');
 var path = require('path');
 
 module.exports = {
@@ -10,7 +8,7 @@ module.exports = {
 		new Vinyl({
 			base: __dirname,
 			path: path.join(__dirname, 'a.js'),
-			contents: new Buffer('var a = 10;')
+			contents: Buffer.from('var a = 10;')
 		}),
 		new Vinyl({
 			base: __dirname,
@@ -19,7 +17,7 @@ module.exports = {
 		new Vinyl({
 			base: __dirname,
 			path: path.join(__dirname, 'x.less'),
-			contents: new Buffer('* { color: black; }')
+			contents: Buffer.from('* { color: black; }')
 		}),
 		new Vinyl({
 			base: __dirname,
